@@ -114,9 +114,9 @@ public class LoginController {
             try (InputStream entrada = Files.newInputStream(archivo)) {
                 propiedades.load(entrada);
 
-                txtHost.setText(propiedades.getProperty("host", ""));
+                txtHost.setText(propiedades.getProperty("host", "192.168.0.2"));
                 txtPuerto.setText(propiedades.getProperty("puerto", "8728"));
-                txtUsuario.setText(propiedades.getProperty("usuario", ""));
+                txtUsuario.setText(propiedades.getProperty("usuario", "admin"));
 
             } catch (IOException e) {
                 System.out.println("Error al cargar configuración: " + e.getMessage());
