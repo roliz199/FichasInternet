@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="750.0" prefWidth="1000.0" styleClass="root-pane" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mikrotik.controller.ImpresionController">
+
+    <stylesheets>
+        <URL value="@../css/styles.css" />
+    </stylesheets>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15.0" styleClass="top-bar" BorderPane.alignment="CENTER">
+
+            <padding>
+                <Insets bottom="15.0" left="20.0" right="20.0" top="15.0" />
+            </padding>
+
+            <children>
+                <VBox alignment="CENTER" prefHeight="42.0" prefWidth="42.0" styleClass="logo-badge">
+                    <children>
+                        <Label styleClass="logo-icon-text" text="MT" />
+                    </children>
+                </VBox>
+
+                <VBox alignment="CENTER_LEFT" spacing="3.0">
+                    <children>
+                        <Label styleClass="app-title" text="Diseño e impresión de fichas" />
+                        <Label styleClass="app-subtitle" text="Configura el formato y revisa cómo quedarán tus fichas" />
+                    </children>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <Label fx:id="lblTotalFichas" styleClass="app-subtitle" text="Fichas seleccionadas: 0" />
+            </children>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="15.0">
+            <padding>
+                <Insets bottom="15.0" left="20.0" right="20.0" top="15.0" />
+            </padding>
+
+            <children>
+
+                <!-- PANEL DE CONFIGURACIÓN -->
+                <VBox prefWidth="300.0" spacing="12.0" styleClass="card">
+                    <padding>
+                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                    </padding>
+
+                    <children>
+                        <Label styleClass="card-title" text="Configuración de impresión" />
+
+                        <Separator />
+
+                        <Label text="Tamaño de papel" />
+                        <ComboBox fx:id="cmbPapel" maxWidth="Infinity" promptText="Selecciona el papel" />
+
+                        <Label text="Orientación" />
+                        <ComboBox fx:id="cmbOrientacion" maxWidth="Infinity" promptText="Selecciona orientación" />
+
+                        <Label text="Fichas por fila" />
+                        <ComboBox fx:id="cmbFichasPorFila" maxWidth="Infinity" promptText="Selecciona cantidad" />
+
+                        <Separator />
+
+                        <Label styleClass="card-title" text="Contenido de la ficha" />
+							<CheckBox fx:id="chkMostrarCodigo" selected="true" text="Mostrar código de acceso" />
+							<CheckBox fx:id="chkMostrarPerfil" selected="true" text="Mostrar perfil" />
+							<CheckBox fx:id="chkMostrarPrecio" selected="true" text="Mostrar precio" />                        
+          								
+          				<Separator />
+                        <Label text="Título de la ficha" />
+                        <TextField fx:id="txtTitulo" promptText="Ej. INTERNET WIFI" />
+
+                        <Label text="Texto inferior" />
+                        <TextField fx:id="txtPie" promptText="Ej. Gracias por tu preferencia" />
+                    </children>
+                </VBox>
+
+                <!-- PANEL DE VISTA PREVIA -->
+                <VBox spacing="12.0" styleClass="card" HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                    </padding>
+
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <children>
+                                <Label styleClass="card-title" text="Vista previa" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label styleClass="app-subtitle" text="Ejemplo de distribución" />
+                            </children>
+                        </HBox>
+
+                        <Separator />
+
+                        <ScrollPane fitToHeight="true" fitToWidth="true" pannable="true" VBox.vgrow="ALWAYS">
+                            <content>
+                                <FlowPane fx:id="contenedorVistaPrevia" alignment="CENTER" hgap="15.0" prefWrapLength="650.0" vgap="15.0">
+                                    <padding>
+                                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                                    </padding>
+
+                                    <children>
+                                        <VBox alignment="CENTER" prefHeight="145.0" prefWidth="190.0" spacing="8.0" style="-fx-background-color: white; -fx-border-color: #cbd5e1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;">
+                                            <children>
+                                                <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="INTERNET WIFI" />
+                                                <Label style="-fx-font-size: 11px;" text="Código de acceso" />
+                                                <Label style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2563eb;" text="ABC123" />
+                                                <Label style="-fx-font-size: 11px;" text="Perfil: 1 hora" />
+                                                <Label style="-fx-font-size: 10px;" text="Gracias por tu preferencia" />
+                                            </children>
+                                        </VBox>
+
+                                        <VBox alignment="CENTER" prefHeight="145.0" prefWidth="190.0" spacing="8.0" style="-fx-background-color: white; -fx-border-color: #cbd5e1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;">
+                                            <children>
+                                                <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="INTERNET WIFI" />
+                                                <Label style="-fx-font-size: 11px;" text="Código de acceso" />
+                                                <Label style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2563eb;" text="XYZ789" />
+                                                <Label style="-fx-font-size: 11px;" text="Perfil: 3 horas" />
+                                                <Label style="-fx-font-size: 10px;" text="Gracias por tu preferencia" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </FlowPane>
+                            </content>
+                        </ScrollPane>
+
+                        <Button fx:id="btnActualizarVista" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActualizarVista" styleClass="primary-button" text="Actualizar vista previa" />
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <padding>
+                <Insets bottom="15.0" left="20.0" right="20.0" top="10.0" />
+            </padding>
+
+            <children>
+                <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#onCancelar" styleClass="input-control" text="Cancelar" />
+
+                <Button fx:id="btnImprimir" mnemonicParsing="false" onAction="#onImprimir" styleClass="primary-button" text="Imprimir fichas" />
+            </children>
+        </HBox>
+    </bottom>
+
+</BorderPane>

@@ -58,6 +58,7 @@
                   <Region HBox.hgrow="ALWAYS" />
                   <Button fx:id="btnActualizar" mnemonicParsing="false" onAction="#onActualizar" prefHeight="38.0" styleClass="primary-button" text="Actualizar" />
                   <Button fx:id="btnEliminarSeleccionadas" disable="true" mnemonicParsing="false" onAction="#onEliminarSeleccionadas" prefHeight="38.0" style="-fx-background-color: #dc2626; -fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 0 16; -fx-cursor: hand;" text="Eliminar seleccionadas (0)" />
+                  <Button fx:id="btnImprimirSeleccionadas" disable="true" mnemonicParsing="false" onAction="#onImprimirSeleccionadas" prefHeight="38.0" styleClass="primary-button" text="Imprimir seleccionadas (0)" />
                   <Button fx:id="btnVolver" mnemonicParsing="false" onAction="#onVolver" prefHeight="38.0" styleClass="input-control" text="Volver" />
                </children>
             </HBox>

@@ -1,3 +1,4 @@
+
 package com.mikrotik.hotspot;
 
 import com.mikrotik.connection.RouterOSConnection;
@@ -11,93 +12,167 @@ import java.util.Set;
 
 public class HotspotUserAdminService {
 
-	private final RouterOSConnection router;
+    private final RouterOSConnection router;
 
-	public HotspotUserAdminService(RouterOSConnection router) {
-		this.router = router;
-	}
+    public HotspotUserAdminService(RouterOSConnection router) {
+        this.router = router;
+    }
 
-	// Consultar todas las fichas
-	public List<FichaDescripcion> consultarFichas() throws IOException {
 
-		if (!router.isConnected()) {
-			throw new IOException("No existe conexión con MikroTik.");
-		}
+    // ==========================================
+    // CONSULTAR TODAS LAS FICHAS
+    // ==========================================
 
-		Set<String> usuariosActivos = new HashSet<>(consultarUsuariosActivos());
+    public List<FichaDescripcion> consultarFichas() throws IOException {
 
-		List<List<String>> response = router.sendCommand("/ip/hotspot/user/print");
+        if (!router.isConnected()) {
+            throw new IOException("No existe conexión con MikroTik.");
+        }
 
-		List<FichaDescripcion> fichas = new ArrayList<>();
+        Set<String> usuariosActivos =
+                new HashSet<>(consultarUsuariosActivos());
 
-		for (List<String> registro : response) {
+        List<List<String>> response =
+                router.sendCommand("/ip/hotspot/user/print");
 
-			String id = obtenerValor(registro, "=.id=");
-			String codigo = obtenerValor(registro, "=name=");
-			String perfil = obtenerValor(registro, "=profile=");			
-			String comentario = obtenerValor(registro, "=comment=");
+        List<FichaDescripcion> fichas = new ArrayList<>();
 
-			String estado = usuariosActivos.contains(codigo) ? "En uso" : "Disponible";
+        for (List<String> registro : response) {
 
-			fichas.add(new FichaDescripcion(id, codigo, perfil, estado, comentario));
-		}
+            String id = obtenerValor(registro, "=.id=");
+            String codigo = obtenerValor(registro, "=name=");
+            String perfil = obtenerValor(registro, "=profile=");
 
-		return fichas;
-	}
+            String tiempo = obtenerValor(registro, "=limit-uptime=");
+            String comentario = obtenerValor(registro, "=comment=");
 
-	// Consultar usuarios conectados
-	private List<String> consultarUsuariosActivos() throws IOException {
+            // Obtener precio desde el nombre del perfil
+            String precio = extraerPrecio(perfil);
 
-		List<List<String>> response = router.sendCommand("/ip/hotspot/active/print");
+            String estado = usuariosActivos.contains(codigo)
+                    ? "En uso"
+                    : "Disponible";
 
-		List<String> usuarios = new ArrayList<>();
+            fichas.add(
+                    new FichaDescripcion(
+                            id,
+                            codigo,
+                            perfil,
+                            estado,
+                            tiempo,
+                            precio,
+                            comentario
+                    )
+            );
+        }
 
-		for (List<String> registro : response) {
+        return fichas;
+    }
 
-			String usuario = obtenerValor(registro, "=user=");
 
-			if (!usuario.isEmpty()) {
-				usuarios.add(usuario);
-			}
-		}
+    // ==========================================
+    // EXTRAER PRECIO DEL PERFIL
+    // ==========================================
 
-		return usuarios;
-	}
+    private String extraerPrecio(String perfil) {
 
-	// Obtener una propiedad de un registro
-	private String obtenerValor(List<String> registro, String propiedad) {
+        if (perfil == null || perfil.isBlank()) {
+            return "";
+        }
 
-		for (String palabra : registro) {
+        String indicador = "-co:";
 
-			if (palabra.startsWith(propiedad)) {
-				return palabra.substring(propiedad.length());
-			}
-		}
+        int inicio = perfil.indexOf(indicador);
 
-		return "";
-	}
+        if (inicio == -1) {
+            return "";
+        }
 
-	// Eliminar ficha por ID interno de MikroTik
-	public void eliminarFicha(String idMikrotik) throws IOException {
+        inicio += indicador.length();
 
-		if (!router.isConnected()) {
-			throw new IOException("No existe conexión con MikroTik.");
-		}
+        int fin = perfil.indexOf("-", inicio);
 
-		if (idMikrotik == null || idMikrotik.isBlank()) {
-			throw new IOException("El identificador de la ficha no es válido.");
-		}
+        String precio = fin == -1
+                ? perfil.substring(inicio)
+                : perfil.substring(inicio, fin);
 
-		List<List<String>> response = router.sendCommand("/ip/hotspot/user/remove", "=.id=" + idMikrotik);
+        return precio.trim();
+    }
 
-		for (List<String> registro : response) {
-			for (String palabra : registro) {
 
-				if (palabra.startsWith("!trap") || palabra.startsWith("!fatal")) {
+    // ==========================================
+    // CONSULTAR USUARIOS CONECTADOS
+    // ==========================================
 
-					throw new IOException("Error al eliminar ficha: " + palabra);
-				}
-			}
-		}
-	}
+    private List<String> consultarUsuariosActivos() throws IOException {
+
+        List<List<String>> response =
+                router.sendCommand("/ip/hotspot/active/print");
+
+        List<String> usuarios = new ArrayList<>();
+
+        for (List<String> registro : response) {
+
+            String usuario = obtenerValor(registro, "=user=");
+
+            if (!usuario.isEmpty()) {
+                usuarios.add(usuario);
+            }
+        }
+
+        return usuarios;
+    }
+
+
+    // ==========================================
+    // OBTENER UNA PROPIEDAD DE UN REGISTRO
+    // ==========================================
+
+    private String obtenerValor(List<String> registro, String propiedad) {
+
+        for (String palabra : registro) {
+
+            if (palabra.startsWith(propiedad)) {
+                return palabra.substring(propiedad.length());
+            }
+        }
+
+        return "";
+    }
+
+
+    // ==========================================
+    // ELIMINAR FICHA POR ID INTERNO DE MIKROTIK
+    // ==========================================
+
+    public void eliminarFicha(String idMikrotik) throws IOException {
+
+        if (!router.isConnected()) {
+            throw new IOException("No existe conexión con MikroTik.");
+        }
+
+        if (idMikrotik == null || idMikrotik.isBlank()) {
+            throw new IOException("El identificador de la ficha no es válido.");
+        }
+
+        List<List<String>> response = router.sendCommand(
+                "/ip/hotspot/user/remove",
+                "=.id=" + idMikrotik
+        );
+
+        for (List<String> registro : response) {
+
+            for (String palabra : registro) {
+
+                if (palabra.startsWith("!trap")
+                        || palabra.startsWith("!fatal")) {
+
+                    throw new IOException(
+                            "Error al eliminar ficha: " + palabra
+                    );
+                }
+            }
+        }
+    }
+
 }

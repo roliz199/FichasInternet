@@ -36,6 +36,7 @@
                </children>
             </VBox>
             <Button fx:id="btnConsulta" maxWidth="Infinity" mnemonicParsing="false" onAction="#abrirAdministracionFichas" prefHeight="46.0" styleClass="primary-button" text="Consulta fichas" />
+			<Button fx:id="btnSalir" maxWidth="Infinity" mnemonicParsing="false" onAction="#salir" prefHeight="46.0" styleClass="primary-button" text="Salir" />
             <Label fx:id="lblEstadoConexion" styleClass="status-badge" text="Conectado" />
          </children>
       </HBox>

@@ -31,6 +31,8 @@ import com.mikrotik.hotspot.HotspotUserService;
 import com.mikrotik.hotspot.HotspotProfileService;
 import com.mikrotik.hotspot.HotspotUserCreateService;
 
+import javafx.application.Platform;
+
 public class PrincipalController {
 
 	@FXML
@@ -214,4 +216,15 @@ public class PrincipalController {
 		}
 	}
 
+	@FXML
+	private void salir() {
+		try {
+			if (router != null && router.isConnected()) {
+				router.disconnect();
+			}
+		} finally {
+			Platform.exit();
+			System.exit(0);
+		}
+	}
 }

@@ -7,11 +7,11 @@ import com.mikrotik.models.FichaDescripcion;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
-
 import javafx.concurrent.Task;
-
 import javafx.fxml.FXML;
-
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -23,7 +23,6 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-
 import javafx.stage.Stage;
 
 import java.util.ArrayList;
@@ -52,6 +51,9 @@ public class FichasController {
 
     @FXML
     private Button btnEliminarSeleccionadas;
+
+    @FXML
+    private Button btnImprimirSeleccionadas;
 
     @FXML
     private Button btnVolver;
@@ -89,7 +91,6 @@ public class FichasController {
     @FXML
     private TableColumn<FichaDescripcion, Void> colAcciones;
 
-
     // ==========================================
     // DATOS Y SERVICIOS
     // ==========================================
@@ -115,16 +116,19 @@ public class FichasController {
     public void initialize() {
 
         configurarTabla();
+
         configurarFiltros();
 
         piCargando.setVisible(false);
 
         lblResumen.setText("0 fichas");
+
         lblEstadoPie.setText("Esperando conexión...");
 
         btnEliminarSeleccionadas.setDisable(true);
-    }
 
+        btnImprimirSeleccionadas.setDisable(true);
+    }
 
     // ==========================================
     // RECIBIR CONEXIÓN MIKROTIK
@@ -139,7 +143,6 @@ public class FichasController {
         cargarFichasDesdeMikroTik();
     }
 
-
     // ==========================================
     // CONFIGURAR TABLA
     // ==========================================
@@ -149,46 +152,43 @@ public class FichasController {
         tblFichas.setEditable(true);
 
         // Selección individual
+
         colSeleccion.setEditable(true);
 
         colSeleccion.setCellValueFactory(
-                cell -> cell.getValue().seleccionadaProperty()
-        );
+                cell -> cell.getValue().seleccionadaProperty());
 
         colSeleccion.setCellFactory(
-                javafx.scene.control.cell.CheckBoxTableCell.forTableColumn(
-                        colSeleccion
-                )
-        );
+                javafx.scene.control.cell.CheckBoxTableCell.forTableColumn(colSeleccion));
 
         // PIN / USUARIO
+
         colCodigo.setCellValueFactory(
-                cell -> cell.getValue().codigoProperty()
-        );
+                cell -> cell.getValue().codigoProperty());
 
         // PERFIL
+
         colPerfil.setCellValueFactory(
-                cell -> cell.getValue().perfilProperty()
-        );
+                cell -> cell.getValue().perfilProperty());
 
         // ESTADO
+
         colEstado.setCellValueFactory(
-                cell -> cell.getValue().estadoProperty()
-        );
+                cell -> cell.getValue().estadoProperty());
 
         // COMENTARIO
+
         colComentario.setCellValueFactory(
-                cell -> cell.getValue().comentarioProperty()
-        );
+                cell -> cell.getValue().comentarioProperty());
 
         // BOTÓN ELIMINAR POR FILA
+
         configurarColumnaAcciones();
 
         listaFiltrada = new FilteredList<>(listaMaestra, ficha -> true);
 
         tblFichas.setItems(listaFiltrada);
     }
-
 
     // ==========================================
     // COLUMNA DE ACCIONES
@@ -233,37 +233,29 @@ public class FichasController {
         });
     }
 
-
     // ==========================================
     // CONFIGURAR FILTROS
     // ==========================================
 
     private void configurarFiltros() {
 
-        cmbEstado.getItems().setAll(
-                "Todos",
-                "Disponible",
-                "En uso"
-        );
+        cmbEstado.getItems().setAll("Todos", "Disponible", "En uso");
 
         cmbEstado.setValue("Todos");
 
         cmbPerfil.getItems().setAll("Todos");
+
         cmbPerfil.setValue("Todos");
 
         txtBuscar.textProperty().addListener(
-                (observable, anterior, nuevo) -> aplicarFiltros()
-        );
+                (observable, anterior, nuevo) -> aplicarFiltros());
 
         cmbEstado.valueProperty().addListener(
-                (observable, anterior, nuevo) -> aplicarFiltros()
-        );
+                (observable, anterior, nuevo) -> aplicarFiltros());
 
         cmbPerfil.valueProperty().addListener(
-                (observable, anterior, nuevo) -> aplicarFiltros()
-        );
+                (observable, anterior, nuevo) -> aplicarFiltros());
     }
-
 
     // ==========================================
     // CONSULTAR FICHAS EN MIKROTIK
@@ -299,22 +291,23 @@ public class FichasController {
         };
 
         tarea.setOnRunning(event ->
-                setEstadoCarga(true, "Consultando fichas en MikroTik...")
-        );
+                setEstadoCarga(true, "Consultando fichas en MikroTik..."));
 
         tarea.setOnSucceeded(event -> {
 
             listaMaestra.setAll(tarea.getValue());
 
             // Escuchar cambios en la selección de cada ficha
+
             for (FichaDescripcion ficha : listaMaestra) {
 
                 ficha.seleccionadaProperty().addListener(
                         (observable, anterior, nuevo) -> {
+
                             actualizarContadores();
+
                             actualizarSeleccionGeneral();
-                        }
-                );
+                        });
             }
 
             cargarPerfiles();
@@ -324,8 +317,7 @@ public class FichasController {
             setEstadoCarga(false, "Consulta finalizada.");
 
             lblEstadoPie.setText(
-                    "Se encontraron " + listaMaestra.size() + " fichas."
-            );
+                    "Se encontraron " + listaMaestra.size() + " fichas.");
         });
 
         tarea.setOnFailed(event -> {
@@ -337,15 +329,15 @@ public class FichasController {
             mostrarError(
                     error != null
                             ? error.getMessage()
-                            : "No fue posible consultar las fichas."
-            );
+                            : "No fue posible consultar las fichas.");
         });
 
         Thread hilo = new Thread(tarea);
+
         hilo.setDaemon(true);
+
         hilo.start();
     }
-
 
     // ==========================================
     // CARGAR PERFILES
@@ -363,6 +355,7 @@ public class FichasController {
         String perfilActual = cmbPerfil.getValue();
 
         cmbPerfil.getItems().setAll("Todos");
+
         cmbPerfil.getItems().addAll(perfiles);
 
         if (perfilActual != null &&
@@ -375,7 +368,6 @@ public class FichasController {
             cmbPerfil.setValue("Todos");
         }
     }
-
 
     // ==========================================
     // APLICAR FILTROS
@@ -392,6 +384,7 @@ public class FichasController {
                 : txtBuscar.getText().trim().toLowerCase();
 
         String estado = cmbEstado.getValue();
+
         String perfil = cmbPerfil.getValue();
 
         listaFiltrada.setPredicate(ficha -> {
@@ -411,15 +404,13 @@ public class FichasController {
                     || perfil.equals("Todos")
                     || ficha.getPerfil().equalsIgnoreCase(perfil);
 
-            return coincideTexto
-                    && coincideEstado
-                    && coincidePerfil;
+            return coincideTexto && coincideEstado && coincidePerfil;
         });
 
         actualizarContadores();
+
         actualizarSeleccionGeneral();
     }
-
 
     // ==========================================
     // ACTUALIZAR CONTADORES
@@ -444,18 +435,20 @@ public class FichasController {
         lblResumen.setText(
                 total + " fichas | " +
                 disponibles + " disponibles | " +
-                enUso + " en uso"
-        );
+                enUso + " en uso");
 
         btnEliminarSeleccionadas.setText(
-                "Eliminar seleccionadas (" + seleccionadas + ")"
-        );
+                "Eliminar seleccionadas (" + seleccionadas + ")");
 
         btnEliminarSeleccionadas.setDisable(
-                cargando || seleccionadas == 0
-        );
-    }
+                cargando || seleccionadas == 0);
 
+        btnImprimirSeleccionadas.setText(
+                "Imprimir seleccionadas (" + seleccionadas + ")");
+
+        btnImprimirSeleccionadas.setDisable(
+                cargando || seleccionadas == 0);
+    }
 
     // ==========================================
     // SELECCIONAR TODAS LAS FILAS VISIBLES
@@ -471,6 +464,7 @@ public class FichasController {
         boolean seleccionar = chkSeleccionarTodo.isSelected();
 
         for (FichaDescripcion ficha : listaFiltrada) {
+
             ficha.setSeleccionada(seleccionar);
         }
 
@@ -478,7 +472,6 @@ public class FichasController {
 
         actualizarContadores();
     }
-
 
     private void actualizarSeleccionGeneral() {
 
@@ -493,7 +486,6 @@ public class FichasController {
 
         chkSeleccionarTodo.setSelected(todasSeleccionadas);
     }
-
 
     // ==========================================
     // LIMPIAR FILTROS
@@ -513,7 +505,6 @@ public class FichasController {
         aplicarFiltros();
     }
 
-
     // ==========================================
     // ACTUALIZAR FICHAS
     // ==========================================
@@ -524,6 +515,74 @@ public class FichasController {
         cargarFichasDesdeMikroTik();
     }
 
+    // ==========================================
+    // IMPRIMIR FICHAS SELECCIONADAS
+    // ==========================================
+
+    @FXML
+    private void onImprimirSeleccionadas() {
+
+        System.out.println("1. Botón de impresión presionado.");
+
+        List<FichaDescripcion> seleccionadas = listaMaestra.stream()
+                .filter(FichaDescripcion::isSeleccionada)
+                .collect(Collectors.toList());
+
+        System.out.println(
+                "2. Fichas seleccionadas: " + seleccionadas.size());
+
+        if (seleccionadas.isEmpty()) {
+
+            mostrarInformacion("Selecciona al menos una ficha.");
+
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/Impresion.fxml"));
+
+            System.out.println(
+                    "3. Ruta FXML: " +
+                    getClass().getResource("/fxml/Impresion.fxml"));
+
+            Parent root = loader.load();
+
+            System.out.println("4. FXML cargado correctamente.");
+
+            ImpresionController controller = loader.getController();
+
+            controller.setFichasSeleccionadas(seleccionadas);
+
+            Stage ventanaActual =
+                    (Stage) btnImprimirSeleccionadas.getScene().getWindow();
+
+            Stage ventanaImpresion = new Stage();
+
+            ventanaImpresion.setTitle("Diseño e impresión de fichas");
+
+            ventanaImpresion.setScene(new Scene(root));
+
+            ventanaImpresion.setResizable(false);
+
+            // Al cerrar Impresión, volver a mostrar Fichas.
+
+            ventanaImpresion.setOnHidden(event -> ventanaActual.show());
+
+            ventanaImpresion.show();
+
+            ventanaActual.hide();
+
+            System.out.println("5. Ventana de impresión abierta.");
+
+        } catch (Exception ex) {
+
+            ex.printStackTrace();
+
+            mostrarError("Error al abrir impresión:\n" + ex.getMessage());
+        }
+    }
 
     // ==========================================
     // ELIMINAR FICHAS SELECCIONADAS
@@ -543,7 +602,6 @@ public class FichasController {
         confirmarYEliminar(seleccionadas);
     }
 
-
     // ==========================================
     // CONFIRMAR ELIMINACIÓN
     // ==========================================
@@ -557,23 +615,22 @@ public class FichasController {
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
 
         alerta.setTitle("Confirmar eliminación");
+
         alerta.setHeaderText("Eliminar fichas de MikroTik");
 
         alerta.setContentText(
                 "¿Deseas eliminar " + fichas.size() +
                 " ficha(s) del router?\n\n" +
-                "Esta operación no se puede deshacer."
-        );
+                "Esta operación no se puede deshacer.");
 
         Optional<ButtonType> resultado = alerta.showAndWait();
 
-        if (resultado.isPresent()
-                && resultado.get() == ButtonType.OK) {
+        if (resultado.isPresent() &&
+                resultado.get() == ButtonType.OK) {
 
             ejecutarEliminacionEnSegundoPlano(fichas);
         }
     }
-
 
     // ==========================================
     // ELIMINACIÓN EN SEGUNDO PLANO
@@ -594,17 +651,14 @@ public class FichasController {
 
                     try {
 
-                        adminService.eliminarFicha(
-                                ficha.getIdMikrotik()
-                        );
+                        adminService.eliminarFicha(ficha.getIdMikrotik());
 
                         resultado.eliminadas.add(ficha);
 
                     } catch (Exception ex) {
 
                         resultado.errores.add(
-                                ficha.getCodigo() + ": " + ex.getMessage()
-                        );
+                                ficha.getCodigo() + ": " + ex.getMessage());
                     }
                 }
 
@@ -613,14 +667,14 @@ public class FichasController {
         };
 
         tarea.setOnRunning(event ->
-                setEstadoCarga(true, "Eliminando fichas...")
-        );
+                setEstadoCarga(true, "Eliminando fichas..."));
 
         tarea.setOnSucceeded(event -> {
 
             ResultadoEliminacion resultado = tarea.getValue();
 
             // Quitar únicamente las fichas eliminadas correctamente
+
             listaMaestra.removeAll(resultado.eliminadas);
 
             chkSeleccionarTodo.setSelected(false);
@@ -633,16 +687,15 @@ public class FichasController {
 
                 mostrarInformacion(
                         "Se eliminaron correctamente " +
-                        resultado.eliminadas.size() + " ficha(s)."
-                );
+                        resultado.eliminadas.size() + " ficha(s).");
 
             } else {
 
                 mostrarError(
                         "Eliminadas: " + resultado.eliminadas.size() +
                         "\nErrores: " + resultado.errores.size() +
-                        "\n\n" + String.join("\n", resultado.errores)
-                );
+                        "\n\n" +
+                        String.join("\n", resultado.errores));
             }
 
             actualizarContadores();
@@ -657,15 +710,15 @@ public class FichasController {
             mostrarError(
                     error != null
                             ? error.getMessage()
-                            : "No fue posible eliminar las fichas."
-            );
+                            : "No fue posible eliminar las fichas.");
         });
 
         Thread hilo = new Thread(tarea);
+
         hilo.setDaemon(true);
+
         hilo.start();
     }
-
 
     // ==========================================
     // RESULTADO DE ELIMINACIÓN
@@ -679,7 +732,6 @@ public class FichasController {
         private final List<String> errores =
                 new ArrayList<>();
     }
-
 
     // ==========================================
     // ESTADO DE CARGA
@@ -696,15 +748,19 @@ public class FichasController {
         btnEliminarSeleccionadas.setDisable(
                 activo ||
                 listaMaestra.stream()
-                        .noneMatch(FichaDescripcion::isSeleccionada)
-        );
+                        .noneMatch(FichaDescripcion::isSeleccionada));
+
+        btnImprimirSeleccionadas.setDisable(
+                activo ||
+                listaMaestra.stream()
+                        .noneMatch(FichaDescripcion::isSeleccionada));
 
         lblEstadoPie.setText(mensaje);
 
         // Actualizar los botones de las filas
+
         tblFichas.refresh();
     }
-
 
     // ==========================================
     // VOLVER
@@ -714,15 +770,19 @@ public class FichasController {
     private void onVolver() {
 
         // Cerrar la ventana de administración
-        Stage ventanaFichas = (Stage) btnVolver.getScene().getWindow();
+
+        Stage ventanaFichas =
+                (Stage) btnVolver.getScene().getWindow();
+
         ventanaFichas.close();
 
         // Mostrar nuevamente la ventana principal
+
         if (ventanaPrincipal != null) {
+
             ventanaPrincipal.show();
         }
     }
-
 
     // ==========================================
     // MENSAJES
@@ -733,25 +793,29 @@ public class FichasController {
         Alert alerta = new Alert(Alert.AlertType.INFORMATION);
 
         alerta.setTitle("MikroTik HotSpot Manager");
+
         alerta.setHeaderText("Operación finalizada");
+
         alerta.setContentText(mensaje);
 
         alerta.showAndWait();
     }
-
 
     private void mostrarError(String mensaje) {
 
         Alert alerta = new Alert(Alert.AlertType.ERROR);
 
         alerta.setTitle("MikroTik HotSpot Manager");
+
         alerta.setHeaderText("Se produjo un problema");
+
         alerta.setContentText(mensaje);
 
         alerta.showAndWait();
     }
-    
+
     public void setVentanaPrincipal(Stage ventanaPrincipal) {
+
         this.ventanaPrincipal = ventanaPrincipal;
     }
 }
