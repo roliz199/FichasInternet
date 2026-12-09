@@ -71,9 +71,9 @@ public class ImpresionController {
 
 	@FXML
 	private ComboBox<String> cmbOrientacion;
-	
+
 	private Stage ventanaFichas;
-	
+
 	@FXML
 	private Button btnCancelar;
 
@@ -371,12 +371,12 @@ public class ImpresionController {
 	@FXML
 	private void onCancelar() {
 
-	    Stage ventanaImpresion = (Stage) btnCancelar.getScene().getWindow();
-	    ventanaImpresion.close();
+		Stage ventanaImpresion = (Stage) btnCancelar.getScene().getWindow();
+		ventanaImpresion.close();
 
-	    if (ventanaFichas != null) {
-	        ventanaFichas.show();
-	    }
+		if (ventanaFichas != null) {
+			ventanaFichas.show();
+		}
 	}
 
 	// ==========================================
@@ -520,12 +520,26 @@ public class ImpresionController {
 			float alto) throws IOException {
 
 		// ==========================================
+		// FONDO DE LA FICHA
+		// ==========================================
+		contenido.setNonStrokingColor(239, 246, 255);
+		contenido.addRect(x, y, ancho, alto);
+		contenido.fill();
+
+		// ==========================================
 		// BORDE DE LA FICHA
 		// ==========================================
-		contenido.setStrokingColor(190, 200, 215);
+		contenido.setStrokingColor(203, 213, 225);
 		contenido.setLineWidth(1);
 		contenido.addRect(x, y, ancho, alto);
 		contenido.stroke();
+
+		// ==========================================
+		// ENCABEZADO AZUL
+		// ==========================================
+		contenido.setNonStrokingColor(23, 59, 103);
+		contenido.addRect(x, y + alto - 30, ancho, 30);
+		contenido.fill();
 
 		float margen = 9;
 		float posicionY = y + alto - 18;
@@ -535,10 +549,10 @@ public class ImpresionController {
 		// ==========================================
 		if (txtTitulo != null && !txtTitulo.getText().isBlank()) {
 
-			escribirTextoCentrado(contenido, txtTitulo.getText(), PDType1Font.HELVETICA_BOLD, 12, x + margen, posicionY,
-					ancho - margen * 2);
+			escribirTextoCentradoTitulo(contenido, txtTitulo.getText(), PDType1Font.HELVETICA_BOLD, 10, x + margen,
+					posicionY, ancho - margen * 2);
 
-			posicionY -= 20;
+			posicionY -= 30;
 		}
 
 		// ==========================================
@@ -546,10 +560,10 @@ public class ImpresionController {
 		// ==========================================
 		if (chkMostrarCodigo != null && chkMostrarCodigo.isSelected()) {
 
-			escribirTextoCentrado(contenido, ficha.getCodigo(), PDType1Font.HELVETICA_BOLD, 10, x + margen, posicionY,
-					ancho - margen * 2);
+			escribirTextoCentradoColor(contenido, ficha.getCodigo(), PDType1Font.HELVETICA_BOLD, 15, x + margen,
+					posicionY, ancho - margen * 2, 22, 163, 74);
 
-			posicionY -= 25;
+			posicionY -= 15;
 		}
 
 		// ==========================================
@@ -557,8 +571,8 @@ public class ImpresionController {
 		// ==========================================
 		if (chkMostrarPerfil != null && chkMostrarPerfil.isSelected()) {
 
-			escribirTexto(contenido, "Plan: " + obtenerNombrePerfil(ficha.getPerfil()), PDType1Font.HELVETICA, 9,
-					x + margen, posicionY, ancho - margen * 2);
+			escribirTextoCentrado(contenido, "Plan: " + obtenerNombrePerfil(ficha.getPerfil()), PDType1Font.HELVETICA,
+					9, x + margen, posicionY, ancho - margen * 2);
 
 			posicionY -= 18;
 		}
@@ -580,8 +594,8 @@ public class ImpresionController {
 
 					String textoPrecio = "Precio: " + formato.format(importe);
 
-					escribirTextoColor(contenido, textoPrecio, PDType1Font.HELVETICA_BOLD, 11, x + margen, posicionY,
-							ancho - margen * 2, 22, 163, 74);
+					escribirTextoCentrado(contenido, textoPrecio, PDType1Font.HELVETICA, 9, x + margen, posicionY,
+							ancho - margen * 2);
 
 				} catch (NumberFormatException e) {
 
@@ -608,73 +622,6 @@ public class ImpresionController {
 			escribirTextoCentrado(contenido, txtPie.getText(), PDType1Font.HELVETICA, 8, x + margen, y + 8,
 					ancho - margen * 2);
 		}
-	}
-
-	private void escribirTexto(PDPageContentStream contenido, String texto, PDType1Font fuente, int tamano, float x,
-			float y, float anchoMaximo) throws IOException {
-
-		if (texto == null || texto.isBlank()) {
-			return;
-		}
-
-		StringBuilder textoAjustado = new StringBuilder();
-
-		for (char caracter : texto.toCharArray()) {
-
-			String candidato = textoAjustado.toString() + caracter;
-
-			float anchoTexto = fuente.getStringWidth(candidato) / 1000 * tamano;
-
-			if (anchoTexto > anchoMaximo) {
-				break;
-			}
-
-			textoAjustado.append(caracter);
-		}
-
-		if (textoAjustado.length() == 0) {
-			return;
-		}
-
-		contenido.beginText();
-		contenido.setFont(fuente, tamano);
-		contenido.setNonStrokingColor(35, 45, 60);
-		contenido.newLineAtOffset(x, y);
-		contenido.showText(textoAjustado.toString());
-		contenido.endText();
-	}
-
-	private void escribirTextoColor(PDPageContentStream contenido, String texto, PDType1Font fuente, int tamano,
-			float x, float y, float anchoMaximo, int rojo, int verde, int azul) throws IOException {
-
-		if (texto == null || texto.isBlank()) {
-			return;
-		}
-
-		StringBuilder textoAjustado = new StringBuilder();
-
-		for (char caracter : texto.toCharArray()) {
-			String candidato = textoAjustado.toString() + caracter;
-
-			float anchoTexto = fuente.getStringWidth(candidato) / 1000 * tamano;
-
-			if (anchoTexto > anchoMaximo) {
-				break;
-			}
-
-			textoAjustado.append(caracter);
-		}
-
-		if (textoAjustado.length() == 0) {
-			return;
-		}
-
-		contenido.beginText();
-		contenido.setFont(fuente, tamano);
-		contenido.setNonStrokingColor(rojo, verde, azul);
-		contenido.newLineAtOffset(x, y);
-		contenido.showText(textoAjustado.toString());
-		contenido.endText();
 	}
 
 	private void escribirTextoCentrado(PDPageContentStream contenido, String texto, PDType1Font fuente, int tamano,
@@ -717,7 +664,83 @@ public class ImpresionController {
 		contenido.endText();
 	}
 
+	private void escribirTextoCentradoTitulo(PDPageContentStream contenido, String texto, PDType1Font fuente,
+			int tamano, float x, float y, float ancho) throws IOException {
+
+		if (texto == null || texto.isBlank()) {
+			return;
+		}
+
+		// Ajustar el texto para que quepa en la ficha
+		StringBuilder textoAjustado = new StringBuilder();
+
+		for (char caracter : texto.toCharArray()) {
+
+			String candidato = textoAjustado.toString() + caracter;
+
+			float anchoTexto = fuente.getStringWidth(candidato) / 1000 * tamano;
+
+			if (anchoTexto > ancho) {
+				break;
+			}
+
+			textoAjustado.append(caracter);
+		}
+
+		if (textoAjustado.length() == 0) {
+			return;
+		}
+
+		// Calcular posición horizontal centrada
+		float anchoTexto = fuente.getStringWidth(textoAjustado.toString()) / 1000 * tamano;
+
+		float posicionX = x + (ancho - anchoTexto) / 2;
+
+		contenido.beginText();
+		contenido.setFont(fuente, tamano);
+		contenido.setNonStrokingColor(255, 255, 255);
+		contenido.newLineAtOffset(posicionX, y);
+		contenido.showText(textoAjustado.toString());
+		contenido.endText();
+	}
+
 	public void setVentanaFichas(Stage ventanaFichas) {
-	    this.ventanaFichas = ventanaFichas;
+		this.ventanaFichas = ventanaFichas;
+	}
+
+	private void escribirTextoCentradoColor(PDPageContentStream contenido, String texto, PDType1Font fuente, int tamano,
+			float x, float y, float ancho, int rojo, int verde, int azul) throws IOException {
+
+		if (texto == null || texto.isBlank()) {
+			return;
+		}
+
+		StringBuilder textoAjustado = new StringBuilder();
+
+		for (char caracter : texto.toCharArray()) {
+
+			String candidato = textoAjustado.toString() + caracter;
+			float anchoTexto = fuente.getStringWidth(candidato) / 1000 * tamano;
+
+			if (anchoTexto > ancho) {
+				break;
+			}
+
+			textoAjustado.append(caracter);
+		}
+
+		if (textoAjustado.length() == 0) {
+			return;
+		}
+
+		float anchoTexto = fuente.getStringWidth(textoAjustado.toString()) / 1000 * tamano;
+		float posicionX = x + (ancho - anchoTexto) / 2;
+
+		contenido.beginText();
+		contenido.setFont(fuente, tamano);
+		contenido.setNonStrokingColor(rojo, verde, azul);
+		contenido.newLineAtOffset(posicionX, y);
+		contenido.showText(textoAjustado.toString());
+		contenido.endText();
 	}
 }
